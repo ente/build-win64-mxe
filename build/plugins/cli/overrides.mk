@@ -10,8 +10,10 @@ define vips_BUILD
 
     $(MXE_MESON_WRAPPER) \
         --default-library=static \
-        -Ddeprecated=false \
         -Dexamples=false \
+        -Dman=false \
+        -Dpo=false \
+        -Dtests=false \
         -Dintrospection=disabled \
         $(vips_MESON_OPTS) \
         '$(SOURCE_DIR)' \

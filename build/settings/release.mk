@@ -11,11 +11,18 @@ MXE_VERBOSE := true
 MXE_TMP := /var/tmp
 
 # Special flags for compiler.
-# Default optimisation level is for binary size (-Os).
-# Overridden to performance (-O3) for select dependencies that benefit.
+# Optimise for binary size (-Os).
 TARGET_CFLAGS   := -Os -g -gcodeview -fdata-sections -ffunction-sections
 TARGET_CXXFLAGS := -Os -g -gcodeview -fdata-sections -ffunction-sections
-TARGET_LDFLAGS  := -Wl,--pdb= -Wl,--gc-sections -Wl,-s
+TARGET_LDFLAGS  := -Wl,--pdb=,--gc-sections,-s
+
+# Avoid embedding build-specific paths in PDBs, see:
+# https://reproducible-builds.org/docs/build-path/
+# https://blog.llvm.org/2019/11/deterministic-builds-with-clang-and-lld.html#getting-to-local-determinism
+# https://github.com/mstorsjo/llvm-mingw/issues/368#issuecomment-1711217947
+TARGET_CFLAGS   += -gno-codeview-command-line -ffile-compilation-dir=.
+TARGET_CXXFLAGS += -gno-codeview-command-line -ffile-compilation-dir=.
+TARGET_LDFLAGS  += -Wl,-Xlink=/pdbaltpath:%_PDB%,-Xlink=/pdbsourcepath:X:/fake/build
 
 # Special flags for Rust.
 export CARGO_PROFILE_RELEASE_DEBUG         := false
@@ -24,7 +31,7 @@ export CARGO_PROFILE_RELEASE_INCREMENTAL   := false
 export CARGO_PROFILE_RELEASE_LTO           := true
 export CARGO_PROFILE_RELEASE_OPT_LEVEL     := z
 export CARGO_PROFILE_RELEASE_PANIC         := abort
-export CARGO_PROFILE_RELEASE_TRIM_PATHS    := true
+export CARGO_PROFILE_RELEASE_TRIM_PATHS    := all
 
 # Install the various PDBs.
 INSTALL_PDB := $(true)

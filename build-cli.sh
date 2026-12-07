@@ -9,7 +9,7 @@ cd "$(dirname "$0")"
 
 target="$arch-w64-mingw32.static"
 image="vips-cli-windows-$arch"
-base_image="ghcr.io/libvips/build-win64-mxe@sha256:09723abfa1099965e2a1cb22a2f3149bb4ae93283d38968fc305d082a02be9e5"
+base_image="ghcr.io/libvips/build-win64-mxe@sha256:970388939ec2c372f2b6be17bcf630b8228b24107264b978c08ff9c1e416b032"
 plugins="plugins/llvm-mingw /data /data/plugins/mozjpeg /data/plugins/zlib-ng /data/plugins/proxy-libintl /data/plugins/web-deps /data/plugins/hevc-deps /data/plugins/cli"
 
 docker build --platform=linux/amd64 -t "$image" -f container/Dockerfile \
