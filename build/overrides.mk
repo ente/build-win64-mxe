@@ -2,9 +2,16 @@ $(info [overrides]   $(lastword $(MAKEFILE_LIST)))
 
 ## Update dependencies
 
-# upstream version is 3.7.1
-libffi_VERSION  := 3.8.0
-libffi_CHECKSUM := 7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4
+expat_VERSION  := 2.11.0
+expat_CHECKSUM := 61e7614b602201c28a189dafee78f5bceaee192bbde46a930752ff09cf5542fa
+expat_PATCHES  := $(realpath $(dir $(lastword $(MAKEFILE_LIST)))/patches/expat-2.11.0-fixes.patch)
+expat_FILE     := expat-$(expat_VERSION).tar.xz
+expat_URL      := https://github.com/libexpat/libexpat/releases/download/R_$(subst .,_,$(expat_VERSION))/$(expat_FILE)
+expat_URL_2    :=
+
+# upstream version is 3.8.2
+libffi_VERSION  := 3.8.3
+libffi_CHECKSUM := ec4eced49619165c5a18a66b00a0a501250e74eb1b0e7b6547c8beabf95a98e2
 libffi_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/libffi-[0-9]*.patch)))
 libffi_SUBDIR   := libffi-$(libffi_VERSION)
 libffi_FILE     := libffi-$(libffi_VERSION).tar.gz
@@ -20,55 +27,43 @@ matio_SUBDIR   := matio-$(matio_VERSION)
 matio_FILE     := matio-$(matio_VERSION).tar.gz
 matio_URL      := https://github.com/tbeu/matio/releases/download/v$(matio_VERSION)/$(matio_FILE)
 
+# upstream version is 3.8.9
+libarchive_VERSION  := 3.8.11
+libarchive_CHECKSUM := a3dc0872b1b39da34dc18ef1b944f0f11ffd37425d70ae04be679279f1cf43d2
+libarchive_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/libarchive-[0-9]*.patch)))
+libarchive_SUBDIR   := libarchive-$(libarchive_VERSION)
+libarchive_FILE     := libarchive-$(libarchive_VERSION).tar.xz
+libarchive_URL      := https://github.com/libarchive/libarchive/releases/download/v$(libarchive_VERSION)/$(libarchive_FILE)
+
 # upstream version is 7.1.2-17
-imagemagick_VERSION  := 7.1.2-32
-imagemagick_CHECKSUM := abc38dad4adfbab671857822499e69c8745278a914f5d38517baecd400b820c2
+imagemagick_VERSION  := 7.1.2-36
+imagemagick_CHECKSUM := 410cab5ed416329290e77cbd7833a76502671ea25a42d1cfe010f9067b27c2d6
 imagemagick_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/imagemagick-[0-9]*.patch)))
 imagemagick_SUBDIR   := ImageMagick-$(imagemagick_VERSION)
 imagemagick_FILE     := ImageMagick-$(imagemagick_VERSION).tar.xz
 imagemagick_GH_CONF  := ImageMagick/ImageMagick/releases,,,,,.tar.xz
 
 # upstream version is 2.40.21
-librsvg_VERSION  := 2.63.2
-librsvg_CHECKSUM := 852b18e1a00b8605528825a27dc7748bff2a5dd254028f59dc22a34ea57e81b6
+librsvg_VERSION  := 2.63.4
+librsvg_CHECKSUM := 31f07d9350dad3f8964fd613c31309ac160fdef13dfac59df6fd082de78d6e8f
 librsvg_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/librsvg-[0-9]*.patch)))
 librsvg_SUBDIR   := librsvg-$(librsvg_VERSION)
 librsvg_FILE     := librsvg-$(librsvg_VERSION).tar.xz
 librsvg_URL      := https://download.gnome.org/sources/librsvg/$(call SHORT_PKG_VERSION,librsvg)/$(librsvg_FILE)
 
-# upstream version is 1.0.13
-fribidi_VERSION  := 1.0.17
-fribidi_CHECKSUM := 6949dcde27d41cebad1fd741fcafc36d55a1020d2d872d4a6eb3914caabbada2
-fribidi_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/fribidi-[0-9]*.patch)))
-fribidi_GH_CONF  := fribidi/fribidi/releases,v,,,,.tar.xz
-
-# upstream version is 2.90.0
-glib_VERSION  := 2.90.1
-glib_CHECKSUM := 93c941aa17d5eb1d53fe838365f29a8b4e539c222a256d974ec8f30fc413e396
-glib_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/glib-[0-9]*.patch)))
-glib_SUBDIR   := glib-$(glib_VERSION)
-glib_FILE     := glib-$(glib_VERSION).tar.xz
-glib_URL      := https://download.gnome.org/sources/glib/$(call SHORT_PKG_VERSION,glib)/$(glib_FILE)
-
-# upstream version is 2.8.5
-expat_VERSION  := 2.9.0
-expat_CHECKSUM := 1e6371862cc31999b368c3b89b49994f0677e1bab5f1b2b85ae3741f5d803051
-expat_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/expat-[0-9]*.patch)))
-expat_SUBDIR   := expat-$(expat_VERSION)
-expat_FILE     := expat-$(expat_VERSION).tar.xz
-expat_URL      := https://github.com/libexpat/libexpat/releases/download/R_$(subst .,_,$(expat_VERSION))/$(expat_FILE)
+# upstream version is 1.58.2
+pango_VERSION  := 1.59.0
+pango_CHECKSUM := 83e24a8cb7fa42c7a679789bd9793179c9f1777524f25e301b77efd7d1f2bbc0
+pango_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/pango-[0-9]*.patch)))
+pango_SUBDIR   := pango-$(pango_VERSION)
+pango_FILE     := pango-$(pango_VERSION).tar.xz
+pango_URL      := https://download.gnome.org/sources/pango/$(call SHORT_PKG_VERSION,pango)/$(pango_FILE)
 
 # upstream version is 0.6.22
 libexif_VERSION  := 0.6.26
 libexif_CHECKSUM := 4a055ed6575e61ca46c3172be3c753cc16c9becd0f99ec71d58dd0e471476c0c
 libexif_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/libexif-[0-9]*.patch)))
 libexif_GH_CONF  := libexif/libexif/releases,v,,,,.tar.xz
-
-# upstream version is 14.5.0
-harfbuzz_VERSION  := 14.6.0
-harfbuzz_CHECKSUM := d07a007327277708a2a73ae437887cdbaf282937f6d03ca5467723e9099af586
-harfbuzz_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/harfbuzz-[0-9]*.patch)))
-harfbuzz_GH_CONF  := harfbuzz/harfbuzz/releases,,,,,.tar.xz
 
 # upstream version is 4.6.3
 cfitsio_VERSION  := 4.7.0
@@ -78,7 +73,7 @@ cfitsio_SUBDIR   := cfitsio-$(cfitsio_VERSION)
 cfitsio_FILE     := cfitsio-$(cfitsio_VERSION).tar.gz
 cfitsio_URL      := https://heasarc.gsfc.nasa.gov/FTP/software/fitsio/c/$(cfitsio_FILE)
 
-# upstream version is 2.2.0
+# upstream version is 2.5.10
 # cannot use GH_CONF:
 # openexr_GH_CONF  := AcademySoftwareFoundation/openexr/releases,v
 # 3.2.0 requires libdeflate instead of zlib
@@ -91,16 +86,16 @@ openexr_FILE     := openexr-v$(openexr_VERSION).tar.gz
 openexr_URL      := https://github.com/AcademySoftwareFoundation/openexr/releases/download/v$(openexr_VERSION)/$(openexr_FILE)
 
 # upstream version is 26.09.0
-poppler_VERSION  := 26.10.0
-poppler_CHECKSUM := 6792cb7c69205007ad87d2e936cecc5b3a31fac29ab54ffc3175fdb6b2a6ce35
+poppler_VERSION  := 26.12.0
+poppler_CHECKSUM := 1c15f3b4ce790e30bc3c4d32d98efb068a4d48701820ea377d257ced083be024
 poppler_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/poppler-[0-9]*.patch)))
 poppler_SUBDIR   := poppler-$(poppler_VERSION)
 poppler_FILE     := poppler-$(poppler_VERSION).tar.xz
 poppler_URL      := https://poppler.freedesktop.org/$(poppler_FILE)
 
 # upstream version is 0.21.1
-libraw_VERSION  := 0.22.2
-libraw_CHECKSUM := de86b035655accff8d4010f1a221fdf50d353cb7b1422ba26f14a0db92612cfa
+libraw_VERSION  := 0.22.3
+libraw_CHECKSUM := 789f3c33466210a1a0907f747a97c715d21bbf4af712f257fcbbd90111b227e4
 libraw_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/libraw-[0-9]*.patch)))
 libraw_SUBDIR   := LibRaw-$(libraw_VERSION)
 libraw_FILE     := LibRaw-$(libraw_VERSION).tar.gz
@@ -114,17 +109,7 @@ fftw_SUBDIR   := fftw-$(fftw_VERSION)
 fftw_FILE     := fftw-$(fftw_VERSION).tar.gz
 fftw_URL      := http://www.fftw.org/$(fftw_FILE)
 
-# upstream version is 2.7.1
-# needed by nip4
-gsl_VERSION  := 2.8
-gsl_CHECKSUM := 6a99eeed15632c6354895b1dd542ed5a855c0f15d9ad1326c6fe2b2c9e423190
-gsl_PATCHES  := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))/patches/gsl-[0-9]*.patch)))
-gsl_SUBDIR   := gsl-$(gsl_VERSION)
-gsl_FILE     := gsl-$(gsl_VERSION).tar.gz
-gsl_URL      := https://ftp.gnu.org/gnu/gsl/$(gsl_FILE)
-gsl_URL_2    := https://ftp.snt.utwente.nl/pub/software/gnu/gsl/$(gsl_FILE)
-
-# upstream version is 3.36.1
+# upstream version is 3.38.0
 # needed by nip4 and vipsdisp
 adwaita-icon-theme_VERSION  := 51.0
 adwaita-icon-theme_CHECKSUM := ba561cf3c96305a47179fa5605856ad695c9238ea07f7093aebd9ba80c4e323b
@@ -179,7 +164,7 @@ zlib_PATCHES := $(realpath $(sort $(wildcard $(dir $(lastword $(MAKEFILE_LIST)))
 #  Removed: jpeg, tiff
 # libtiff:
 #  Replaced: jpeg with libjpeg-turbo
-#  Removed: xz, zstd
+#  Removed: libdeflate, xz, zstd
 # ImageMagick / GraphicsMagick:
 #  Added: libxml2, openjpeg
 #  Removed: bzip2, ffmpeg, fftw, freetype, jasper, liblqr-1, libltdl, libpng, libraw, openexr, pthreads, tiff, zlib
@@ -224,6 +209,7 @@ glib_DEPS               := cc meson-wrapper gettext libffi zlib
 gdk-pixbuf_DEPS         := cc meson-wrapper glib libjpeg-turbo libpng tiff
 lcms_DEPS               := $(subst jpeg tiff,meson-wrapper,$(lcms_DEPS))
 tiff_DEPS               := cc libjpeg-turbo libwebp zlib
+tiff_DEPS_SHARED        := $(tiff_DEPS)
 imagemagick_DEPS        := cc libxml2 openjpeg lcms libjpeg-turbo
 graphicsmagick_DEPS     := $(imagemagick_DEPS)
 openexr_DEPS            := cc imath zlib
@@ -274,7 +260,7 @@ endef
 # building a statically linked binary
 define libffi_BUILD
     # build and install the library
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         --disable-multi-os-directory \
         $(if $(BUILD_STATIC), \
@@ -294,7 +280,7 @@ endef
 # disable programs
 # build with --disable-nls
 define libexif_BUILD
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         --disable-nls \
         --without-libiconv-prefix \
@@ -399,8 +385,6 @@ endef
 # build with -DCMS_RELY_ON_WINDOWS_STATIC_MUTEX_INIT to avoid a
 # horrible hack (we don't target pre-Windows XP, so it should be safe)
 define lcms_BUILD
-    $(eval export CFLAGS += -O3)
-
     $(MXE_MESON_WRAPPER) \
         -Dtests=disabled \
         -Djpeg=disabled \
@@ -421,7 +405,7 @@ endef
 # suppress stray terminal window in utils with -Wl,-subsystem,windows, see:
 # https://github.com/libvips/libvips/pull/4683#issuecomment-3339022812
 define imagemagick_BUILD
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         --without-fftw \
         --without-fontconfig \
@@ -453,7 +437,7 @@ define imagemagick_BUILD
 endef
 
 # Alias GraphicsMagick build with ImageMagick
-define graphicsmagick_BUILD
+define graphicsmagick_BUILD_SHARED
     $(imagemagick_BUILD)
 endef
 
@@ -478,7 +462,7 @@ define libraw_BUILD
     # autoreconf to get updated libtool files for clang
     cd '$(SOURCE_DIR)' && autoreconf -fi
 
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         --disable-examples \
         --disable-openmp \
@@ -554,9 +538,10 @@ define librsvg_BUILD
 endef
 
 # compile with CMake
+# Poppler doesn't support building with -DCMAKE_BUILD_TYPE=MinSizeRel
 # disable HarfBuzz support (as it requires -DFONT_CONFIGURATION=fontconfig)
 define poppler_BUILD
-    cd '$(BUILD_DIR)' && '$(TARGET)-cmake' \
+    cd '$(BUILD_DIR)' && $(TARGET)-cmake \
         -DENABLE_LIBTIFF=ON \
         -DENABLE_LIBPNG=ON \
         -DENABLE_GLIB=ON \
@@ -589,7 +574,7 @@ endef
 
 # the zlib configure is a bit basic, so we'll use cmake
 define zlib_BUILD
-    cd '$(BUILD_DIR)' && '$(TARGET)-cmake' \
+    cd '$(BUILD_DIR)' && $(TARGET)-cmake \
         -DCMAKE_BUILD_TYPE=MinSizeRel \
         -DZLIB_BUILD_TESTING=OFF \
         -DZLIB_BUILD_SHARED=$(CMAKE_SHARED_BOOL) \
@@ -635,7 +620,7 @@ endef
 
 # disable unneeded loaders
 define libwebp_BUILD
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         --disable-gl \
         --disable-sdl \
@@ -680,7 +665,7 @@ endef
 
 define matio_BUILD
     # https://github.com/tbeu/matio/issues/78 for ac_cv_va_copy
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         ac_cv_va_copy=C99
     $(MAKE) -C '$(BUILD_DIR)' -j '$(JOBS)' $(MXE_DISABLE_CRUFT)
@@ -705,7 +690,7 @@ endef
 
 # Only build libarchive with zlib support
 define libarchive_BUILD
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         $(MXE_CONFIGURE_OPTS) \
         --without-bz2lib \
         --without-libb2 \
@@ -713,14 +698,19 @@ define libarchive_BUILD
         --without-lz4 \
         --without-zstd \
         --without-lzma \
+        --without-cng \
         --without-openssl \
+        --without-md \
         --without-xml2 \
+        --without-xmllite \
+        --without-bsdxml \
         --without-expat \
         --disable-acl \
         --disable-xattr \
         --disable-bsdtar \
         --disable-bsdcat \
         --disable-bsdcpio \
+        --disable-bsdunzip \
         --disable-posix-regex-lib \
         $(if $(BUILD_STATIC), CFLAGS='$(CFLAGS) -DLIBARCHIVE_STATIC')
     $(MAKE) -C '$(BUILD_DIR)' -j '$(JOBS)' $(MXE_DISABLE_CRUFT)
@@ -749,7 +739,7 @@ endef
 # build statically
 # disable tests
 define imath_BUILD
-    cd '$(BUILD_DIR)' && '$(TARGET)-cmake' \
+    cd '$(BUILD_DIR)' && $(TARGET)-cmake \
         -DCMAKE_BUILD_TYPE=MinSizeRel \
         -DBUILD_SHARED_LIBS=OFF \
         -DBUILD_TESTING=OFF \
@@ -804,7 +794,7 @@ endef
 
 # build with --disable-load-extension and --disable-rpath
 define sqlite_BUILD
-    cd '$(BUILD_DIR)' && $(SOURCE_DIR)/configure \
+    cd '$(BUILD_DIR)' && '$(SOURCE_DIR)/configure' \
         --host='$(TARGET)' \
         --build='$(BUILD)' \
         --prefix='$(PREFIX)/$(TARGET)' \

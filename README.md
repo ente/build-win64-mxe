@@ -17,31 +17,31 @@ Run the top-level [build script](build.sh) with the `--help` parameter for help.
 
 | Dependency      | Version    | Used under the terms of                                      |
 |-----------------|------------|--------------------------------------------------------------|
-| [aom]           | 3.15.1     | BSD 2-Clause + [Alliance for Open Media Patent License 1.0]  |
+| [aom]           | 3.15.3     | BSD 2-Clause + [Alliance for Open Media Patent License 1.0]  |
 | [cairo]         | 1.18.6     | Mozilla Public License 1.1                                   |
 | [cgif]          | 0.5.4      | MIT License                                                  |
-| [expat]         | 2.9.0      | MIT License                                                  |
-| [fontconfig]    | 2.18.3     | [fontconfig License] (BSD-like)                              |
-| [freetype]      | 2.14.3     | [freetype License] (BSD-like)                                |
-| [fribidi]       | 1.0.17     | LGPLv3                                                       |
-| [glib]          | 2.90.1     | LGPLv3                                                       |
-| [harfbuzz]      | 14.6.0     | MIT License                                                  |
+| [expat]         | 2.11.0     | MIT License                                                  |
+| [fontconfig]    | 2.18.4     | [fontconfig License] (BSD-like)                              |
+| [freetype]      | 2.15.0     | [freetype License] (BSD-like)                                |
+| [fribidi]       | 1.0.18     | LGPLv3                                                       |
+| [glib]          | 2.91.0     | LGPLv3                                                       |
+| [harfbuzz]      | 15.2.0     | MIT License                                                  |
 | [highway]       | 1.4.0      | BSD 3-Clause                                                 |
-| [lcms]          | 2.19.1     | MIT License                                                  |
-| [libarchive]    | 3.8.9      | BSD 2-Clause                                                 |
+| [lcms]          | 2.20       | MIT License                                                  |
+| [libarchive]    | 3.8.11     | BSD 2-Clause                                                 |
 | [libexif]       | 0.6.26     | LGPLv3                                                       |
-| [libffi]        | 3.8.0      | MIT License                                                  |
+| [libffi]        | 3.8.3      | MIT License                                                  |
 | [libheif]       | 1.23.7     | LGPLv3                                                       |
 | [libimagequant] | 2.4.1[^1]  | BSD 2-Clause                                                 |
 | [libpng]        | 1.6.59     | [libpng License version 2]                                   |
-| [librsvg]       | 2.63.2     | LGPLv3                                                       |
+| [librsvg]       | 2.63.4     | LGPLv3                                                       |
 | [libtiff]       | 4.7.2      | [libtiff License] (BSD-like)                                 |
 | [libultrahdr]   | 2.0.2      | MIT License                                                  |
-| [libvips]       | 8.18.7     | LGPLv3                                                       |
+| [libvips]       | 8.19.0     | LGPLv3                                                       |
 | [libwebp]       | 1.6.0      | New BSD License                                              |
 | [libxml2]       | 2.15.4     | MIT License                                                  |
 | [mozjpeg]       | [0826579]  | [zlib License, IJG License, BSD 3-Clause]                    |
-| [pango]         | 1.58.2     | LGPLv3                                                       |
+| [pango]         | 1.59.0     | LGPLv3                                                       |
 | [pixman]        | 0.46.4     | MIT License                                                  |
 | [proxy-libintl] | 0.5        | LGPLv3                                                       |
 | [zlib-ng]       | 2.3.3      | [zlib-ng License]                                            |
@@ -92,22 +92,22 @@ Same as libvips-web + these extra dependencies:
 
 | Dependency      | Version    | Used under the terms of                                      |
 |-----------------|------------|--------------------------------------------------------------|
-| [brotli]        | 1.2.0      | MIT License                                                  |
+| [brotli]        | 1.2.1      | MIT License                                                  |
 | [cfitsio]       | 4.7.0      | BSD-like                                                     |
 | [fftw]          | 3.3.11     | GPLv2                                                        |
-| [imagemagick]   | 7.1.2-32   | [ImageMagick License] (Apache-2.0-like)                      |
-| [imath]         | 3.2.2      | BSD 3-Clause                                                 |
+| [imagemagick]   | 7.1.2-36   | [ImageMagick License] (Apache-2.0-like)                      |
+| [imath]         | 3.2.3      | BSD 3-Clause                                                 |
 | [libdicom]      | 1.3.0      | MIT License                                                  |
-| [libjxl]        | 0.12.0     | BSD 3-Clause                                                 |
-| [libraw]        | 0.22.2     | LGPL-2.1-only                                                |
+| [libjxl]        | 0.13.0     | BSD 3-Clause                                                 |
+| [libraw]        | 0.22.3     | LGPL-2.1-only                                                |
 | [matio]         | 1.6.0      | BSD 2-Clause                                                 |
 | [nifticlib]     | 3.0.1      | Public domain                                                |
 | [openexr]       | 3.1.13     | BSD 3-Clause                                                 |
 | [openjpeg]      | 2.5.4      | BSD 2-Clause                                                 |
 | [openslide]     | 4.0.1      | LGPL-2.1-only                                                |
-| [poppler]       | 26.10.0    | GPLv2                                                        |
-| [sqlite]        | 3.53.4     | Public domain                                                |
-| [zstd]          | 1.5.7      | BSD 3-Clause                                                 |
+| [poppler]       | 26.12.0    | GPLv2                                                        |
+| [sqlite]        | 3.54.1     | Public domain                                                |
+| [zstd]          | 1.6.0      | BSD 3-Clause                                                 |
 
 [brotli]: https://github.com/google/brotli
 [cfitsio]: https://github.com/HEASARC/cfitsio
@@ -142,7 +142,7 @@ In that case, the following version of libjpeg-turbo is built:
 
 | Dependency      | Version    | Used under the terms of                                      |
 |-----------------|------------|--------------------------------------------------------------|
-| [libjpeg-turbo] | 3.2.0      | [zlib License, IJG License]                                  |
+| [libjpeg-turbo] | 3.2.1      | [zlib License, IJG License]                                  |
 
 [libjpeg-turbo]: https://github.com/libjpeg-turbo/libjpeg-turbo
 [zlib License, IJG License]: https://github.com/libjpeg-turbo/libjpeg-turbo/blob/main/LICENSE.md
@@ -184,7 +184,7 @@ In that case, the following version of zlib is built:
 
 | Dependency      | Version    | Used under the terms of                                      |
 |-----------------|------------|--------------------------------------------------------------|
-| [zlib]          | 1.3.2      | [zlib License]                                               |
+| [zlib]          | 1.4        | [zlib License]                                               |
 
 [zlib]: https://github.com/madler/zlib
 [zlib License]: https://github.com/madler/zlib/blob/develop/LICENSE

@@ -1,0 +1,252 @@
+Expat 2.11.0 upstream library fixes
+
+CVE-2026-137951: caa656b196091ab0aaf9086c445b77e1c545331e
+CVE-2026-137992: accaab524822d6191bc2ddbeeb7f01e0a56c37fc
+CVE-2026-139881: 307189a1aca41873aed81df4640a8f60874fc5e2 37ab297fd1a32f6e22192ab881b24cb46b9abf82
+CVE-2026-141595: 8c34d95953889670ac0e43e15a5e7f924e70bd2d
+CVE-2026-141596: e5ba0c5160c7c6a8e6a827bf65add4fd2f97d94a 71c726791f8970125d0b9ff3b678039242145b5c c30aaa27adb664881d8bb1175c3dcdafa9559265
+
+diff --git a/lib/entities.h b/lib/entities.h
+index 51e3ed5..00edce3 100644
+--- a/lib/entities.h
++++ b/lib/entities.h
+@@ -54,6 +54,7 @@ typedef struct {
+   /* An entity can be open while being already completely processed (!hasMore).
+     The reason is the delayed closing of entities until their inner
+     entities are processed and closed */
++  bool insideCdata;
+   bool is_param;
+   bool is_internal; /* true if declared in internal subset outside PE */
+ #  if XML_GE == 1
+diff --git a/lib/random_dev_urandom.c b/lib/random_dev_urandom.c
+index 9353fbb..4c96146 100644
+--- a/lib/random_dev_urandom.c
++++ b/lib/random_dev_urandom.c
+@@ -46,7 +46,7 @@
+ /* Extract entropy from /dev/urandom */
+ bool
+ writeRandomBytes_dev_urandom(void *target, size_t count) {
+-  int success = false; /* full count bytes written? */
++  bool success = false; /* full count bytes written? */
+   size_t bytesWrittenTotal = 0;
+ 
+   const int fd = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+@@ -54,20 +54,21 @@ writeRandomBytes_dev_urandom(void *target, size_t count) {
+     return false;
+   }
+ 
++  ssize_t bytesWrittenMore;
+   do {
+     void *const currentTarget = (char *)target + bytesWrittenTotal;
+     const size_t bytesToWrite = count - bytesWrittenTotal;
+ 
+     errno = 0;
+ 
+-    const ssize_t bytesWrittenMore = read(fd, currentTarget, bytesToWrite);
++    bytesWrittenMore = read(fd, currentTarget, bytesToWrite);
+ 
+     if (bytesWrittenMore > 0) {
+       bytesWrittenTotal += bytesWrittenMore;
+       if (bytesWrittenTotal >= count)
+         success = true;
+     }
+-  } while (! success && (errno == EINTR));
++  } while (! success && (bytesWrittenMore > 0 || errno == EINTR));
+ 
+   close(fd);
+   return success;
+diff --git a/lib/xmlparse.c b/lib/xmlparse.c
+index c252bce..59df09c 100644
+--- a/lib/xmlparse.c
++++ b/lib/xmlparse.c
+@@ -383,6 +383,11 @@ typedef struct {
+   size_t nDefaultAtts;
+   size_t allocDefaultAtts;
+   DEFAULT_ATTRIBUTE *defaultAtts;
++  // Indices into `defaultAtts` of entries that carry a value, so that
++  // storeAtts can skip valueless declarations (e.g. #IMPLIED).
++  // Capacity is `allocDefaultAtts`, same as for `defaultAtts`.
++  size_t nValueDefaultIndex;
++  size_t *valueDefaultIndex;
+   HASH_TABLE defaultAttForName;
+ } ELEMENT_TYPE;
+ 
+@@ -4203,8 +4208,14 @@ doContent(XML_Parser parser, int startTagLevel, const ENCODING *enc,
+           = doCdataSection(parser, enc, &next, end, nextPtr, haveMore, account);
+       if (result != XML_ERROR_NONE)
+         return result;
+-      else if (! next) {
+-        parser->m_processor = cdataSectionProcessor;
++      if (! next) {
++        OPEN_INTERNAL_ENTITY *const openEntity = parser->m_openInternalEntities;
++        if (openEntity) {
++          openEntity->entity->insideCdata = true;
++          parser->m_processor = internalEntityProcessor;
++        } else {
++          parser->m_processor = cdataSectionProcessor;
++        }
+         return result;
+       }
+     } break;
+@@ -4508,9 +4519,10 @@ storeAtts(XML_Parser parser, const ENCODING *enc, const char *attStr,
+     parser->m_idAttIndex = -1;
+ 
+   /* do attribute defaulting */
+-  for (size_t i = 0; i < nDefaultAtts; i++) {
+-    const DEFAULT_ATTRIBUTE *da = elementType->defaultAtts + i;
+-    if (! (da->id->name)[-1] && da->value) {
++  for (size_t i = 0; i < elementType->nValueDefaultIndex; i++) {
++    const DEFAULT_ATTRIBUTE *da
++        = elementType->defaultAtts + elementType->valueDefaultIndex[i];
++    if (! (da->id->name)[-1]) {
+       if (da->id->prefix) {
+         if (da->id->xmlns) {
+           enum XML_Error result = addBinding(parser, da->id->prefix, da->id,
+@@ -7444,16 +7456,29 @@ internalEntityProcessor(XML_Parser parser, const char *s, const char *end,
+                         tok, next, &next, XML_FALSE, XML_FALSE,
+                         XML_ACCOUNT_ENTITY_EXPANSION);
+     } else {
+-      result = doContent(parser, openEntity->startTagLevel,
+-                         parser->m_internalEncoding, textStart, textEnd, &next,
+-                         XML_FALSE, XML_ACCOUNT_ENTITY_EXPANSION);
++      if (entity->insideCdata) {
++        const char *start = textStart;
++        result = doCdataSection(parser, parser->m_internalEncoding, &start,
++                                textEnd, &next, XML_FALSE,
++                                XML_ACCOUNT_ENTITY_EXPANSION);
++        if (start) { // i.e. CDATA end reached
++          entity->insideCdata = false;
++          triggerReenter(parser);
++        }
++      } else
++        result = doContent(parser, openEntity->startTagLevel,
++                           parser->m_internalEncoding, textStart, textEnd,
++                           &next, XML_FALSE, XML_ACCOUNT_ENTITY_EXPANSION);
+     }
+ 
+     if (result != XML_ERROR_NONE)
+       return result;
++
++    assert(next != NULL);
++
+     // Check if entity is complete, if not, mark down how much of it is
+     // processed
+-    if (textEnd != next
++    if ((textEnd != next || entity->insideCdata)
+         && (parser->m_parsingStatus.parsing == XML_SUSPENDED
+             || (parser->m_parsingStatus.parsing == XML_PARSING
+                 && parser->m_reenter))) {
+@@ -8042,8 +8067,9 @@ static enum XML_Error
+ storeSelfEntityValue(XML_Parser parser, ENTITY *entity) {
+   // This will store "&amp;entity123;" in entity->textPtr
+   // to end up as "&entity123;" in the handler.
+-  const char *const entity_start = "&amp;";
+-  const char *const entity_end = ";";
++  const XML_Char entity_start[]
++      = {ASCII_AMP, ASCII_a, ASCII_m, ASCII_p, ASCII_SEMI, '\0'};
++  const XML_Char entity_end[] = {ASCII_SEMI, '\0'};
+ 
+   STRING_POOL *const pool = &(parser->m_dtd->entityValuePool);
+   if (! poolAppendString(pool, entity_start)
+@@ -8218,16 +8244,15 @@ static int
+ defineAttribute(ELEMENT_TYPE *type, ATTRIBUTE_ID *attId, bool isCdata,
+                 bool isId, const XML_Char *value, XML_Parser parser) {
+   DEFAULT_ATTRIBUTE *att;
+-  if (value || isId) {
+-    /* The handling of default attributes gets messed up if we have
+-       a default which duplicates a non-default. */
+-    NAMED *const nameFound
+-        = lookup(parser, &(type->defaultAttForName), attId->name, 0);
+-    if (nameFound)
+-      return 1;
+-    if (isId && ! type->idAtt && ! attId->xmlns)
+-      type->idAtt = attId;
+-  }
++
++  NAMED *const nameFound
++      = lookup(parser, &(type->defaultAttForName), attId->name, 0);
++  if (nameFound)
++    return 1;
++
++  if (isId && ! type->idAtt && ! attId->xmlns)
++    type->idAtt = attId;
++
+   if (type->nDefaultAtts == type->allocDefaultAtts) {
+     /* Detect and prevent integer overflow */
+     if (type->allocDefaultAtts > SIZE_MAX / 2) {
+@@ -8244,12 +8269,21 @@ defineAttribute(ELEMENT_TYPE *type, ATTRIBUTE_ID *attId, bool isCdata,
+       return 0;
+     }
+ 
++    /* Grow the index list first: if the second allocation fails, the
++     * element type is left with its previous, still consistent capacity
++     * and defineAttribute() can be retried by the next declaration. */
++    size_t *const tempIndex
++        = REALLOC(parser, type->valueDefaultIndex, (count * sizeof(size_t)));
++    if (tempIndex == NULL)
++      return 0;
++    type->valueDefaultIndex = tempIndex;
++
+     DEFAULT_ATTRIBUTE *const temp = REALLOC(
+         parser, type->defaultAtts, (count * sizeof(DEFAULT_ATTRIBUTE)));
+     if (temp == NULL)
+       return 0;
+-    type->allocDefaultAtts = count;
+     type->defaultAtts = temp;
++    type->allocDefaultAtts = count;
+   }
+   att = type->defaultAtts + type->nDefaultAtts;
+   att->id = attId;
+@@ -8276,6 +8310,8 @@ defineAttribute(ELEMENT_TYPE *type, ATTRIBUTE_ID *attId, bool isCdata,
+     nameAndDefaultAttribute->initialized = true;
+   }
+ 
++  if (value)
++    type->valueDefaultIndex[type->nValueDefaultIndex++] = type->nDefaultAtts;
+   type->nDefaultAtts += 1;
+   return 1;
+ }
+@@ -8591,6 +8627,7 @@ dtdReset(DTD *p, XML_Parser parser) {
+       break;
+     hashTableDestroy(&(e->defaultAttForName));
+     FREE(parser, e->defaultAtts);
++    FREE(parser, e->valueDefaultIndex);
+   }
+   hashTableClear(&(p->generalEntities));
+ #ifdef XML_DTD
+@@ -8633,6 +8670,7 @@ dtdDestroy(DTD *p, XML_Bool isDocEntity, XML_Parser parser) {
+       break;
+     hashTableDestroy(&(e->defaultAttForName));
+     FREE(parser, e->defaultAtts);
++    FREE(parser, e->valueDefaultIndex);
+   }
+   hashTableDestroy(&(p->generalEntities));
+ #ifdef XML_DTD
+@@ -8732,9 +8770,16 @@ dtdCopy(XML_Parser oldParser, DTD *newDtd, const DTD *oldDtd,
+       if (oldE->nDefaultAtts > SIZE_MAX / sizeof(DEFAULT_ATTRIBUTE)) {
+         return 0;
+       }
++      newE->valueDefaultIndex
++          = MALLOC(parser, oldE->nDefaultAtts * sizeof(size_t));
++      if (! newE->valueDefaultIndex) {
++        return 0;
++      }
+       newE->defaultAtts
+           = MALLOC(parser, oldE->nDefaultAtts * sizeof(DEFAULT_ATTRIBUTE));
+       if (! newE->defaultAtts) {
++        FREE(parser, newE->valueDefaultIndex);
++        newE->valueDefaultIndex = NULL;
+         return 0;
+       }
+     }
+@@ -8742,6 +8787,10 @@ dtdCopy(XML_Parser oldParser, DTD *newDtd, const DTD *oldDtd,
+       newE->idAtt = (ATTRIBUTE_ID *)lookup(oldParser, &(newDtd->attributeIds),
+                                            oldE->idAtt->name, 0);
+     newE->allocDefaultAtts = newE->nDefaultAtts = oldE->nDefaultAtts;
++    newE->nValueDefaultIndex = oldE->nValueDefaultIndex;
++    if (oldE->nValueDefaultIndex)
++      memcpy(newE->valueDefaultIndex, oldE->valueDefaultIndex,
++             oldE->nValueDefaultIndex * sizeof(size_t));
+     if (oldE->prefix)
+       newE->prefix = (PREFIX *)lookup(oldParser, &(newDtd->prefixes),
+                                       oldE->prefix->name, 0);
